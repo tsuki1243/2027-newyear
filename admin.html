@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d111b" />
+  <title>2027 手机管理后台</title>
+  <link rel="stylesheet" href="./css/admin.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 顶部栏 -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>2027 手机后台</span>
+      </div>
+      <div class="topbar-actions">
+        <a class="chip-link" href="./index.html?preview=1" target="_blank">预览主站 ↗</a>
+        <button type="button" class="chip-btn hidden" id="logoutBtn">退出</button>
+      </div>
+    </header>
+
+    <!-- ================================================================
+         视图 1：首次登录连接 GitHub 仓库（Token 仅存本机手机）
+    ================================================================= -->
+    <main class="view active" id="viewLogin">
+      <div class="card hero-card">
+        <div class="kicker">MOBILE CONTENT MANAGER</div>
+        <h1>手机直接传照片、写信<br>一键同步上线</h1>
+        <p class="sub">
+          已为你绑定仓库 <code>tsuki1243/2027-newyear</code>。<br>
+          粘贴你的 GitHub Token 后即可在手机上随时新增朋友、上传相册照片（自动压缩秒开）、修改信件与兑换券。
+        </p>
+
+        <form id="loginForm" class="form-stack">
+          <div class="field">
+            <label for="tokenInput">GitHub Fine-grained Token（仅存本机浏览器）</label>
+            <input
+              id="tokenInput"
+              type="password"
+              placeholder="粘贴 github_pat_... 或 ghp_..."
+              autocomplete="off"
+              required
+            />
+          </div>
+
+          <details class="mini-details">
+            <summary>高级：仓库信息（已自动填好，一般不用改）</summary>
+            <div class="row-2">
+              <div class="field">
+                <label for="ownerInput">GitHub 用户名</label>
+                <input id="ownerInput" type="text" value="tsuki1243" />
+              </div>
+              <div class="field">
+                <label for="repoInput">仓库名</label>
+                <input id="repoInput" type="text" value="2027-newyear" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="branchInput">分支名</label>
+              <input id="branchInput" type="text" value="main" />
+            </div>
+          </details>
+
+          <div class="error-box hidden" id="loginError"></div>
+          <button type="submit" class="btn-primary" id="connectBtn">连接仓库并读取数据</button>
+        </form>
+
+        <details class="guide-box">
+          <summary>不会拿 Token？30 秒获取步骤</summary>
+          <ol>
+            <li>打开 GitHub → 右上角头像 → <b>Settings</b> → 左侧最底 <b>Developer settings</b></li>
+            <li>点 <b>Personal access tokens</b> → <b>Fine-grained tokens</b> → <b>Generate new token</b></li>
+            <li>Repository access 选 <b>Only select repositories</b> → 勾选 <code>2027-newyear</code></li>
+            <li>点 <b>Repository permissions</b> → 找到 <b>Contents</b> 改成 <b>Read and write</b></li>
+            <li>拉到底点 <b>Generate token</b>，复制出来粘贴到上面即可！</li>
+          </ol>
+        </details>
+
+        <button type="button" class="btn-ghost-sm hidden" id="localDemoBtn">
+          [本地预览] 不连 GitHub，先体验手机后台界面
+        </button>
+      </div>
+    </main>
+
+    <!-- ================================================================
+         视图 2：朋友列表 & 全局设置
+    ================================================================= -->
+    <main class="view" id="viewDashboard">
+      <div class="status-banner" id="syncBanner">
+        <span id="syncStatusText">已连接 tsuki1243/2027-newyear</span>
+        <button type="button" class="text-btn" id="reloadRemoteBtn">刷新云端</button>
+      </div>
+
+      <!-- 全局设置折叠区 -->
+      <details class="card settings-card">
+        <summary>⚙️ 全局设置（改你的落款名字 / 解锁时间 / 开场文案）</summary>
+        <div class="form-stack" style="margin-top: 14px;">
+          <div class="field">
+            <label for="cfgDefaultSender">你的默认落款名字（信纸末尾签名）</label>
+            <input id="cfgDefaultSender" type="text" placeholder="比如你的昵称或名字" />
+          </div>
+          <div class="field">
+            <label for="cfgUnlockTime">自动解锁时间（北京时间）</label>
+            <input id="cfgUnlockTime" type="text" placeholder="2027-01-01T00:00:00+08:00" />
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label for="cfgHeadline">开场大字</label>
+              <input id="cfgHeadline" type="text" />
+            </div>
+            <div class="field">
+              <label for="cfgMotto">小字（空格分隔）</label>
+              <input id="cfgMotto" type="text" />
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <!-- 朋友清单头部 -->
+      <div class="section-head">
+        <h2>朋友列表（<span id="friendCount">0</span> 人）</h2>
+        <button type="button" class="btn-add" id="addFriendBtn">+ 新增朋友</button>
+      </div>
+
+      <div class="friend-list" id="friendList"></div>
+
+      <!-- 底部固定一键发布栏 -->
+      <div class="sticky-footer">
+        <div class="dirty-hint" id="dirtyHint">所有改动已同步</div>
+        <button type="button" class="btn-primary" id="publishBtn">一键发布到网站</button>
+      </div>
+    </main>
+
+    <!-- ================================================================
+         视图 3：编辑单个朋友（传手机照片、写字、挑贴纸、写信、定制兑换券）
+    ================================================================= -->
+    <main class="view" id="viewEditor">
+      <div class="editor-nav">
+        <button type="button" class="chip-btn" id="backToListBtn">← 返回列表</button>
+        <span class="editor-title" id="editorTitle">编辑朋友</span>
+        <button type="button" class="chip-btn danger-text" id="deleteFriendBtn">删除</button>
+      </div>
+
+      <div class="form-stack editor-body">
+        <!-- 基本称呼 -->
+        <section class="card">
+          <div class="card-title">1. 解锁称呼与基本信息</div>
+          <div class="field">
+            <label for="fDisplayName">页面上显示的称呼 *</label>
+            <input id="fDisplayName" type="text" placeholder="例如：阿澄" />
+          </div>
+          <div class="field">
+            <label for="fKeys">允许用来解锁的名字 / 外号（多个用空格或逗号隔开）*</label>
+            <input id="fKeys" type="text" placeholder="例如：阿澄 澄子 张三" />
+            <div class="help">朋友在开场页输入这里面的任意一个词都能解锁</div>
+          </div>
+          <div class="field">
+            <label for="fSender">给 TA 的专属落款（留空则用全局默认落款）</label>
+            <input id="fSender" type="text" placeholder="留空自动使用你的默认落款" />
+          </div>
+        </section>
+
+        <!-- 回忆照片 -->
+        <section class="card">
+          <div class="card-title-row">
+            <span class="card-title" style="margin:0;">2. 2026 回忆照片（<span id="editorPhotoCount">0</span> 张）</span>
+            <label class="upload-trigger">
+              <span>+ 从相册选图</span>
+              <input id="photoFileInput" type="file" accept="image/*" multiple hidden />
+            </label>
+          </div>
+          <div class="help" style="margin: 6px 0 12px;">
+            支持多选、横竖图自动完整保留，选图后会自动压缩到适合微信秒开的大小；0 张也没问题，会直接进入信件页。
+          </div>
+          <div class="photo-editor-list" id="photoEditorList"></div>
+        </section>
+
+        <!-- 2027 专属信 -->
+        <section class="card">
+          <div class="card-title">3. 2027 写给 TA 的信</div>
+          <div class="field">
+            <textarea id="fLetter" rows="7" placeholder="写下 2027 年想对 TA 说的话，支持直接换行…"></textarea>
+          </div>
+        </section>
+
+        <!-- 定制兑换券 -->
+        <section class="card">
+          <div class="card-title-row">
+            <span class="card-title" style="margin:0;">4. 2027 定制兑换券（喜羊羊大合照背景）</span>
+            <label class="switch">
+              <input type="checkbox" id="fVoucherEnable" checked />
+              <span>启用</span>
+            </label>
+          </div>
+          <div id="voucherFields" class="form-stack" style="margin-top: 12px;">
+            <div class="field">
+              <label for="fVoucherTitle">什么兑换券</label>
+              <input id="fVoucherTitle" type="text" placeholder="例如：深夜火锅兑换券" />
+            </div>
+            <div class="field">
+              <label for="fVoucherDesc">一行字解释</label>
+              <input id="fVoucherDesc" type="text" placeholder="例如：2027 年随时召唤我请你吃顿热乎火锅。" />
+            </div>
+            <div class="field">
+              <label for="fVoucherOnly">仅限谁使用（留空自动填“仅限XX使用”）</label>
+              <input id="fVoucherOnly" type="text" placeholder="例如：仅限阿澄使用" />
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="sticky-footer two-btns">
+        <button type="button" class="btn-secondary" id="saveDraftBtn">暂存返回列表</button>
+        <button type="button" class="btn-primary" id="saveAndPublishBtn">保存并发布上线</button>
+      </div>
+    </main>
+
+    <!-- 发布进度弹窗 -->
+    <div class="overlay hidden" id="progressOverlay">
+      <div class="progress-card">
+        <div class="spinner" id="progressSpinner"></div>
+        <div class="progress-title" id="progressTitle">正在发布到 GitHub…</div>
+        <div class="progress-detail" id="progressDetail">准备上传照片</div>
+        <button type="button" class="btn-primary hidden" id="progressCloseBtn" style="margin-top: 16px;">好的</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./data/friends.js"></script>
+  <script src="./js/admin.js"></script>
+</body>
+</html>
