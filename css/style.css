@@ -618,6 +618,17 @@ html, body {
   background: var(--paper);
   padding: 14px 14px 15px;
   color: var(--ink);
+  transform: rotateY(0deg) translateZ(1px);
+}
+
+.polaroid-card.flipped .polaroid-front {
+  pointer-events: none;
+}
+
+.polaroid-card.flipped .zoom-btn {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 /* 横竖图自适应相框：绝不裁切人脸与截图文字 */
@@ -689,6 +700,9 @@ html, body {
   justify-content: center;
   cursor: pointer;
   z-index: 4;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transition: opacity 0.18s ease;
 }
 
 /* 拍立得下白边配字区 */
@@ -762,7 +776,7 @@ html, body {
       rgba(111, 93, 79, 0.13) 32px
     ),
     var(--paper-back);
-  transform: rotateY(180deg);
+  transform: rotateY(180deg) translateZ(1px);
   padding: 26px 22px 18px;
   color: var(--ink);
   justify-content: space-between;
