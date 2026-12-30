@@ -95,7 +95,7 @@ html, body {
 /* 视图容器 */
 .view {
   display: none;
-  padding: 16px 16px 104px;
+  padding: 16px 16px 164px;
   flex: 1;
 }
 
@@ -553,7 +553,7 @@ code {
   cursor: pointer;
 }
 
-/* 底部固定操作栏 */
+/* 底部固定操作栏（底部留出足够安全高度，避免被右下角平台角标遮挡） */
 .sticky-footer {
   position: fixed;
   left: 50%;
@@ -561,7 +561,7 @@ code {
   bottom: 0;
   width: 100%;
   max-width: 540px;
-  padding: 10px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  padding: 10px 16px calc(68px + env(safe-area-inset-bottom, 0px));
   background: rgba(12, 16, 26, 0.94);
   backdrop-filter: blur(12px);
   border-top: 1px solid rgba(255, 255, 255, 0.09);

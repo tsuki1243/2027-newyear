@@ -327,7 +327,7 @@ html, body {
 
 .landing-inner {
   min-height: 100%;
-  padding: calc(64px + env(safe-area-inset-top, 0px)) 24px calc(28px + env(safe-area-inset-bottom, 0px));
+  padding: calc(54px + env(safe-area-inset-top, 0px)) 24px calc(76px + env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -504,7 +504,7 @@ html, body {
    场景 2：拍立得暗房相册（横竖图自适应 + 滑动切换 + 3D 翻面）
    ========================================================================== */
 .scene-album {
-  padding: calc(58px + env(safe-area-inset-top, 0px)) 20px calc(20px + env(safe-area-inset-bottom, 0px));
+  padding: calc(48px + env(safe-area-inset-top, 0px)) 20px calc(74px + env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -575,7 +575,7 @@ html, body {
 .polaroid-card {
   width: 100%;
   max-width: 332px;
-  height: min(462px, 100%);
+  height: min(432px, 100%);
   position: relative;
   transform-style: preserve-3d;
   transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
@@ -873,7 +873,7 @@ html, body {
   flex: 1;
   overflow-y: auto;
   scrollbar-width: none;
-  padding: calc(62px + env(safe-area-inset-top, 0px)) 20px calc(38px + env(safe-area-inset-bottom, 0px));
+  padding: calc(56px + env(safe-area-inset-top, 0px)) 20px calc(92px + env(safe-area-inset-bottom, 0px));
 }
 
 .letter-scroll-body::-webkit-scrollbar {
