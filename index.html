@@ -6,10 +6,10 @@
   <meta name="theme-color" content="#070b16" />
   <title>2027 · 元旦快乐！</title>
   <meta name="description" content="归零 · 更新 · 重启 · 向上 — 输入你的名字，解锁我们的 2026 回忆与 2027 专属信件" />
-  <link rel="stylesheet" href="./css/style.css?v=3" />
+  <link rel="stylesheet" href="./css/style.css?v=4" />
 </head>
 <body>
-  <audio id="bgmAudio" loop preload="auto" playsinline webkit-playsinline></audio>
+  <audio id="bgmAudio" loop preload="none" playsinline webkit-playsinline></audio>
 
   <div class="stage-wrapper">
     <div class="phone-frame" id="phoneFrame">
@@ -137,7 +137,8 @@
           <div class="polaroid-card" id="polaroidCard">
             <!-- 正面（纯照片 + 你自己写的 frontText） -->
             <div class="polaroid-face polaroid-front">
-              <div class="photo-recess developing" id="photoRecess">
+              <div class="photo-recess loading" id="photoRecess">
+                <div class="photo-loader" id="photoLoader">正在显影…</div>
                 <img id="photoImg" src="" alt="2026 回忆照片" />
                 <button
                   type="button"
@@ -244,6 +245,6 @@
 
   <script src="./data/friends.js"></script>
   <script src="./js/firework-shapes.js"></script>
-  <script src="./js/app.js?v=2"></script>
+  <script src="./js/app.js?v=4"></script>
 </body>
 </html>

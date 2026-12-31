@@ -550,9 +550,27 @@
   let photoIdx = 0;
   let currentHasBack = false;
   let isTransitioning = false;
+  let photoRenderSeq = 0;
+  const preloadedUrls = new Set();
+
+  function preloadNeighborPhotos(photos, centerIdx) {
+    if (!Array.isArray(photos) || !photos.length) return;
+    [centerIdx, centerIdx + 1, centerIdx + 2, centerIdx - 1].forEach((i) => {
+      if (i < 0 || i >= photos.length) return;
+      const url = encodeURI(photos[i].src);
+      if (preloadedUrls.has(url)) return;
+      preloadedUrls.add(url);
+      const im = new Image();
+      im.decoding = "async";
+      im.src = url;
+    });
+  }
 
   function enterFriendJourney(friend) {
     currentFriend = friend;
+    const photos = Array.isArray(friend.photos) ? friend.photos : [];
+    // 解锁瞬间优先预加载前 3 张照片，抢占网络带宽，不等转场结束就开始下！
+    preloadNeighborPhotos(photos, 0);
     AudioMgr.start(friend.bgm || CFG.defaultBgm);
 
     populateLetterScene(friend);
@@ -560,7 +578,6 @@
     const rect = phoneFrame.getBoundingClientRect();
     SkyFX.burstAt(rect.width * 0.5, rect.height * 0.44, 46);
 
-    const photos = Array.isArray(friend.photos) ? friend.photos : [];
     document.getElementById("letterFooterActions").classList.toggle("hidden", photos.length === 0);
 
     setTimeout(() => {
@@ -582,22 +599,54 @@
 
     photoIdx = idx;
     const item = photos[idx];
+    const photoLoader = document.getElementById("photoLoader");
 
     const applyData = () => {
+      const seq = ++photoRenderSeq;
       polaroidCard.classList.remove("flipped");
-      photoRecess.classList.remove("developed");
-      photoRecess.classList.add("developing");
+      photoRecess.classList.remove("developed", "developing");
+      photoRecess.classList.add("loading");
+      if (photoLoader) photoLoader.textContent = "正在显影…";
 
-      photoImg.onload = () => {
+      // 顺便后台静默预加载接下来的两张照片，滑动切图 0 延迟
+      preloadNeighborPhotos(photos, idx);
+
+      let retried = false;
+      const baseSrc = encodeURI(item.src);
+
+      const revealNow = () => {
+        if (seq !== photoRenderSeq) return;
+        photoRecess.classList.remove("loading");
+        photoRecess.classList.add("developing");
         requestAnimationFrame(() => {
           setTimeout(() => {
+            if (seq !== photoRenderSeq) return;
             photoRecess.classList.remove("developing");
             photoRecess.classList.add("developed");
-          }, 90);
+          }, 50);
         });
       };
-      photoImg.src = encodeURI(item.src);
-      if (photoImg.complete) photoImg.onload();
+
+      photoImg.onload = revealNow;
+      photoImg.onerror = () => {
+        if (seq !== photoRenderSeq) return;
+        if (!retried) {
+          retried = true;
+          if (photoLoader) photoLoader.textContent = "网络稍慢，正在重试加载…";
+          setTimeout(() => {
+            if (seq !== photoRenderSeq) return;
+            photoImg.src = `${baseSrc}${baseSrc.includes("?") ? "&" : "?"}r=${Date.now()}`;
+          }, 900);
+        } else {
+          if (photoLoader) photoLoader.textContent = "这张照片加载较慢，请稍后刷新或切换下一张";
+        }
+      };
+
+      // 避免切换瞬间闪过上一张图，先赋新 src；若已缓存且有尺寸则立即显影
+      photoImg.src = baseSrc;
+      if (photoImg.complete && photoImg.naturalWidth > 0) {
+        revealNow();
+      }
 
       const hasFrontText = Boolean(item.frontText && item.frontText.trim());
       currentHasBack = Boolean(item.backNote && item.backNote.trim());

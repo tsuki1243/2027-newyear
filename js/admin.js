@@ -123,7 +123,7 @@
     });
   }
 
-  // 手机图片自动等比压缩（最长边 1440px，JPEG 0.85，约 120~260KB，微信秒开！）
+  // 手机图片自动等比压缩（最长边 1120px，JPEG 0.76，约 80~150KB，手机高清且微信秒开！）
   function compressPhotoFile(file) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -132,7 +132,7 @@
         const img = new Image();
         img.onerror = () => reject(new Error("无法解析该图片格式"));
         img.onload = () => {
-          const maxSide = 1440;
+          const maxSide = 1120;
           let w = img.naturalWidth;
           let h = img.naturalHeight;
           if (w > maxSide || h > maxSide) {
@@ -147,7 +147,7 @@
           g.fillStyle = "#ffffff";
           g.fillRect(0, 0, w, h);
           g.drawImage(img, 0, 0, w, h);
-          const dataUrl = c.toDataURL("image/jpeg", 0.85);
+          const dataUrl = c.toDataURL("image/jpeg", 0.76);
           const base64 = dataUrl.split(",")[1];
           const sizeKb = Math.round((base64.length * 3) / 4 / 1024);
           resolve({ dataUrl, base64, sizeKb });
@@ -612,14 +612,14 @@
   });
 
   // =========================================================================
-  // 4. 一键同步发布到 GitHub（先传新照片，再提交 data/friends.json）
+  // 4. 一键合并单次提交到 GitHub（Git Data API：无论多少张照片只产生 1 次提交 = 仅消耗 1 次 Netlify 部署！）
   // =========================================================================
   async function publishAllToGitHub() {
     if (isDemoMode) {
       openProgress("本地演示模式", "");
       finishProgress(
         "演示保存成功",
-        "当前为本地演示模式，未真正提交到 GitHub。\n上线后在手机浏览器打开 admin.html 并粘贴你的 Token，就能一键上传照片并发布生效！"
+        "当前为本地演示模式，未真正提交到 GitHub。\n上线后在手机浏览器打开 admin.html 并粘贴你的 Token，就能一键合并上传照片并发布生效！"
       );
       setDirty(false);
       return;
@@ -635,34 +635,108 @@
       }
     }
 
-    openProgress("正在发布到网站…", pendingList.length ? `共有 ${pendingList.length} 张新照片待上传` : "正在更新朋友数据…");
+    openProgress(
+      "正在合并打包发布…",
+      pendingList.length
+        ? `共 ${pendingList.length} 张新照片，将合并为 1 次提交（大幅节省部署额度）`
+        : "正在同步朋友数据…"
+    );
+
     try {
+      const treeEntries = [];
+
+      // 步骤 1：把每张新照片作为 Git Blob 上传（不触发任何提交或部署！）
       for (let i = 0; i < pendingList.length; i++) {
         const item = pendingList[i];
-        progressDetail.textContent = `正在上传照片 ${i + 1} / ${pendingList.length}（${item.friendName}）…`;
-        await putGitHubFile(
-          item.photo._repoPath,
-          item.photo._pendingBase64,
-          `Upload photo for ${item.friendName}`
-        );
+        progressDetail.textContent = `正在打包上传照片 ${i + 1} / ${pendingList.length}（${item.friendName}）…`;
+        const blob = await ghFetch("git/blobs", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            content: item.photo._pendingBase64,
+            encoding: "base64"
+          })
+        });
+        treeEntries.push({
+          path: item.photo._repoPath,
+          mode: "100644",
+          type: "blob",
+          sha: blob.sha
+        });
+      }
+
+      // 步骤 2：把 data/friends.json 也打包为一个 Blob
+      progressDetail.textContent = "正在生成合并提交（所有改动仅计 1 次部署）…";
+      const cleanPayload = JSON.parse(
+        JSON.stringify(configData, (k, v) => (k.startsWith("_") ? undefined : v))
+      );
+      const jsonStr = JSON.stringify(cleanPayload, null, 2) + "\n";
+      const jsonBlob = await ghFetch("git/blobs", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          content: utf8ToBase64(jsonStr),
+          encoding: "base64"
+        })
+      });
+      treeEntries.push({
+        path: DATA_PATH,
+        mode: "100644",
+        type: "blob",
+        sha: jsonBlob.sha
+      });
+
+      // 步骤 3：读取当前分支最新 commit & tree
+      const ref = await ghFetch(`git/ref/heads/${encodeURIComponent(auth.branch)}`);
+      const parentSha = ref.object.sha;
+      const parentCommit = await ghFetch(`git/commits/${parentSha}`);
+      const baseTreeSha = parentCommit.tree.sha;
+
+      // 步骤 4：创建包含全部照片 + friends.json 的单一新 Tree
+      const newTree = await ghFetch("git/trees", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          base_tree: baseTreeSha,
+          tree: treeEntries
+        })
+      });
+
+      // 步骤 5：创建唯一 1 个 Commit 并更新分支指向
+      const commitMsg = pendingList.length
+        ? `Batch update friends & ${pendingList.length} photos via mobile admin`
+        : "Update friends content via mobile admin";
+      const newCommit = await ghFetch("git/commits", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: commitMsg,
+          tree: newTree.sha,
+          parents: [parentSha]
+        })
+      });
+
+      await ghFetch(`git/refs/heads/${encodeURIComponent(auth.branch)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          sha: newCommit.sha,
+          force: false
+        })
+      });
+
+      // 全部成功后再清理临时预览缓存字段
+      for (const item of pendingList) {
         delete item.photo._pendingBase64;
         delete item.photo._previewUrl;
         delete item.photo._sizeKb;
         delete item.photo._repoPath;
       }
 
-      progressDetail.textContent = "正在同步朋友列表与书信数据…";
-      // 清理临时字段后序列化标准 JSON
-      const cleanPayload = JSON.parse(
-        JSON.stringify(configData, (k, v) => (k.startsWith("_") ? undefined : v))
-      );
-      const jsonStr = JSON.stringify(cleanPayload, null, 2) + "\n";
-      await putGitHubFile(DATA_PATH, utf8ToBase64(jsonStr), "Update friends content via mobile admin");
-
       setDirty(false);
       finishProgress(
-        "发布成功！",
-        `已同步至 ${auth.owner}/${auth.repo}。\nGitHub Pages 通常在 30~60 秒内自动更新生效，点右上角「预览主站」即可立即查看效果。`
+        "合并发布成功！",
+        `所有照片与文字已打包为「单次提交」推送到 ${auth.owner}/${auth.repo}（仅消耗 1 次部署额度）。\n请等约 30 秒，再点右上角「预览主站」查看最新效果！`
       );
     } catch (err) {
       finishProgress("发布遇到问题", `${err.message}\n\n草稿仍保留在当前页面，检查网络或 Token 后再点一次发布即可。`);
