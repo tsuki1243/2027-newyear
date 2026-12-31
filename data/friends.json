@@ -17,7 +17,12 @@
   "landing": {
     "yearBadge": "2027 · 01 · 01",
     "headline": "元旦快乐！",
-    "motto": ["归零", "更新", "重启", "向上"],
+    "motto": [
+      "归零",
+      "更新",
+      "重启",
+      "向上"
+    ],
     "inputLabel": "输入你的名字，解锁我们的 2026 回忆",
     "inputPlaceholder": "输入你的名字或称呼",
     "unlockBtnText": "开启我的 2026 记忆",
@@ -27,7 +32,11 @@
   "friends": [
     {
       "id": "01",
-      "keys": ["阿澄", "澄子", "示例"],
+      "keys": [
+        "阿澄",
+        "澄子",
+        "示例"
+      ],
       "displayName": "阿澄",
       "sender": "老林",
       "photos": [
@@ -61,7 +70,10 @@
     },
     {
       "id": "02",
-      "keys": ["小夏", "夏夏"],
+      "keys": [
+        "小夏",
+        "夏夏"
+      ],
       "displayName": "小夏",
       "sender": "老林",
       "photos": [
@@ -85,7 +97,10 @@
     },
     {
       "id": "03",
-      "keys": ["老周", "周哥"],
+      "keys": [
+        "老周",
+        "周哥"
+      ],
       "displayName": "老周",
       "sender": "老林",
       "photos": [],
@@ -95,6 +110,77 @@
         "desc": "2027 年哪天想放松吹吹牛，发句“出来吗”，烧烤冰啤算我的。",
         "onlyFor": "仅限老周使用"
       }
+    },
+    {
+      "id": "04",
+      "keys": [
+        "雷桥胜"
+      ],
+      "displayName": "雷桥胜",
+      "photos": [
+        {
+          "src": "./assets/photos/p_1798722034559_rnnx.jpg",
+          "frontText": "",
+          "backNote": "应该是我们今年第一次见面吧，我们在中邦那个电玩城"
+        },
+        {
+          "src": "./assets/photos/p_1798722034489_9yw5.jpg",
+          "frontText": "同一天我们去吃了盛香亭，这个三倍厚抹真好喝吧",
+          "backNote": "好像我没记错刚见面好像还是有点拘谨的，后面聊开了也就好了，兜兜转转还是我们"
+        },
+        {
+          "src": "./assets/photos/p_1798722034665_k58h.jpg",
+          "frontText": "我只记得这是你请我喝的瑞幸，但是我忘记你为什么请我了",
+          "backNote": ""
+        },
+        {
+          "src": "./assets/photos/p_1798722034774_elca.jpg",
+          "frontText": "我一直跟你说这个关东煮好吃，但是他妈你一直没来吃，现在好像没有了",
+          "backNote": ""
+        },
+        {
+          "src": "./assets/photos/p_1798722034899_3lgv.jpg",
+          "frontText": "你带我去吃的那个新开的面馆，难吃的要死且贵",
+          "backNote": ""
+        },
+        {
+          "src": "./assets/photos/p_1798722034998_4fob.jpg",
+          "frontText": "柠檬魅儿，真吃爽了",
+          "backNote": ""
+        },
+        {
+          "src": "./assets/photos/p_1798722035101_w5r2.jpg",
+          "frontText": "也是柠檬魅儿的奶茶，便宜",
+          "backNote": ""
+        },
+        {
+          "src": "./assets/photos/p_1798722035239_3usg.jpg",
+          "frontText": "帝王烧烤，越来越一般了，这是不是我去你快递驿站干活你请我的我忘记了",
+          "backNote": ""
+        },
+        {
+          "src": "./assets/photos/p_1798722035353_oz0w.jpg",
+          "frontText": "唯一一次去过永州体育馆跟你一起的，最后出来是翻墙出来的",
+          "backNote": ""
+        },
+        {
+          "src": "./assets/photos/p_1798722035487_wndm.jpg",
+          "frontText": "跟你吃的屈麻子",
+          "backNote": ""
+        },
+        {
+          "src": "./assets/photos/p_1798722035583_le66.jpg",
+          "frontText": "依旧柠檬魅儿",
+          "backNote": ""
+        },
+        {
+          "src": "./assets/photos/p_1798722499214_yg2f.jpg",
+          "frontText": "你拍的这个云我特别喜欢好吧",
+          "backNote": "希望你天天开心，永远昂扬"
+        }
+      ],
+      "letter": "",
+      "voucher": null
     }
   ]
 }
