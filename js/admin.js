@@ -261,16 +261,16 @@
 
   function syncGlobalInputsFromData() {
     cfgDefaultSender.value = configData.defaultSender || "";
-    cfgUnlockTime.value = configData.unlockTime || "2027-01-01T00:00:00+08:00";
-    cfgHeadline.value = (configData.landing && configData.landing.headline) || "元旦快乐！";
+    cfgUnlockTime.value = configData.unlockTime || "2027-02-06T00:00:00+08:00";
+    cfgHeadline.value = (configData.landing && configData.landing.headline) || "新年快乐！";
     cfgMotto.value = ((configData.landing && configData.landing.motto) || ["归零", "更新", "重启", "向上"]).join(" ");
   }
 
   function applyGlobalInputsToData() {
     configData.defaultSender = cfgDefaultSender.value.trim() || "你的朋友";
-    configData.unlockTime = cfgUnlockTime.value.trim() || "2027-01-01T00:00:00+08:00";
+    configData.unlockTime = cfgUnlockTime.value.trim() || "2027-02-06T00:00:00+08:00";
     if (!configData.landing) configData.landing = {};
-    configData.landing.headline = cfgHeadline.value.trim() || "元旦快乐！";
+    configData.landing.headline = cfgHeadline.value.trim() || "新年快乐！";
     const mottoParts = cfgMotto.value.trim().split(/[\s·,，]+/).filter(Boolean);
     if (mottoParts.length) configData.landing.motto = mottoParts;
   }

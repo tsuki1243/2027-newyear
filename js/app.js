@@ -394,7 +394,7 @@
     darkroomGlow.classList.toggle("on", isDarkroom);
 
     if (name === "countdown") {
-      topStatus.textContent = "2027.01.01 00:00";
+      topStatus.textContent = formatUnlockShort();
       SkyFX.setMode("calm");
     } else if (name === "landing") {
       topStatus.textContent = "";
@@ -463,12 +463,30 @@
     showScene("countdown");
   });
 
+  // 格式化解锁时间（从 CFG.unlockTime 自动提取日期，方便后台修改时间后同步展示）
+  function parseUnlockParts() {
+    const m = String(CFG.unlockTime || "").match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+    if (m) return { y: m[1], mo: m[2], d: m[3], h: m[4], mi: m[5] };
+    return { y: "2027", mo: "02", d: "06", h: "00", mi: "00" };
+  }
+  function formatUnlockShort() {
+    const p = parseUnlockParts();
+    return `${p.y}.${p.mo}.${p.d} ${p.h}:${p.mi}`;
+  }
+  function formatUnlockCn() {
+    const p = parseUnlockParts();
+    return `${p.y} 年 ${Number(p.mo)} 月 ${Number(p.d)} 日 ${p.h}:${p.mi}`;
+  }
+
   // =========================================================================
   // 5. 开场烟花页文案填充 & 名字解锁匹配
   // =========================================================================
   function applyLandingCopy() {
+    const cdLbl = document.getElementById("cdUnlockLabel");
+    if (cdLbl) cdLbl.textContent = formatUnlockCn();
     document.getElementById("heroYear").textContent = CFG.landing.yearBadge;
     document.getElementById("heroTitle").textContent = CFG.landing.headline;
+    document.title = `2027 · ${CFG.landing.headline}`;
     document.getElementById("heroMotto").innerHTML = CFG.landing.motto
       .map(w => `<span>${w}</span>`)
       .join('<i class="motto-dot">·</i>');
@@ -862,7 +880,7 @@
     const sender = friend.sender || CFG.defaultSender;
     document.getElementById("letterSalutation").textContent = `${friend.displayName}：`;
     document.getElementById("letterBody").textContent = friend.letter;
-    document.getElementById("letterSign").innerHTML = `—— ${sender}<br>2027.01.01 00:00`;
+    document.getElementById("letterSign").innerHTML = `—— ${sender}<br>${formatUnlockShort()}`;
 
     const voucherBox = document.getElementById("voucherBox");
     if (friend.voucher) {

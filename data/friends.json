@@ -1,5 +1,5 @@
 {
-  "unlockTime": "2027-01-01T00:00:00+08:00",
+  "unlockTime": "2027-02-06T00:00:00+08:00",
   "defaultSender": "老林",
   "defaultBgm": "./assets/bgm/Mikann耙耙柑 - 长大后再见.mp3",
   "defaultVoucherBg": "./assets/voucher-bg.jpg",
@@ -15,8 +15,8 @@
     "./assets/stickers/09-manyangyang.png"
   ],
   "landing": {
-    "yearBadge": "2027 · 01 · 01",
-    "headline": "元旦快乐！",
+    "yearBadge": "2027 · 02 · 06",
+    "headline": "新年快乐！",
     "motto": [
       "归零",
       "更新",

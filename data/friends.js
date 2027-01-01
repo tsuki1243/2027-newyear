@@ -7,8 +7,8 @@
  */
 
 window.NEWYEAR_CONFIG = {
-  // 1. 自动解锁时间（北京时间 2027 年 1 月 1 日 00:00:00）
-  unlockTime: "2027-01-01T00:00:00+08:00",
+  // 1. 自动解锁时间（北京时间 2027 年 2 月 6 日 00:00:00，丁未羊年大年初一）
+  unlockTime: "2027-02-06T00:00:00+08:00",
 
   // 2. 落款署名（你自己的名字或称呼，可在每个朋友的配置里单独覆盖）
   defaultSender: "你的朋友",
@@ -35,8 +35,8 @@ window.NEWYEAR_CONFIG = {
 
   // 5. 开场页文案
   landing: {
-    yearBadge: "2027 · 01 · 01",
-    headline: "元旦快乐！",
+    yearBadge: "2027 · 02 · 06",
+    headline: "新年快乐！",
     motto: ["归零", "更新", "重启", "向上"],
     inputLabel: "输入你的名字，解锁我们的 2026 回忆",
     inputPlaceholder: "输入你的名字或称呼",
